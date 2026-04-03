@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Habitat - 马赛马拉沼泽狮群早期空间生态学与种群动态</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'savanna-bg': '#FAF9F6',
+                        'savanna-text': '#2C2A29',
+                        'savanna-accent': '#C05621',
+                        'savanna-green': '#2F4F4F',
+                        'savanna-gold': '#D69E2E'
+                    },
+                    fontFamily: {
+                        sans: ['Helvetica Neue', 'Arial', 'sans-serif'],
+                        serif: ['Georgia', 'serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #FAF9F6;
+            color: #2C2A29;
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 400px;
+            max-height: 450px;
+        }
+        @media (max-width: 768px) {
+            .chart-container {
+                height: 300px;
+            }
+        }
+        .tab-btn.active {
+            border-bottom: 2px solid #C05621;
+            color: #C05621;
+            font-weight: bold;
+        }
+        .metric-card {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .metric-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body class="bg-savanna-bg text-savanna-text overflow-x-hidden">
+
+<!-- Chosen Palette: Savanna Earth Tones (Bone White #FAF9F6, Charcoal #2C2A29, Rust #C05621, Dark Slate #2F4F4F, Ochre #D69E2E). Creates a calm, scientific, yet field-research oriented atmosphere. -->
+<!-- Application Structure Plan: The SPA is structured like an interactive interactive scientific dashboard. It uses a top-down flow: Abstract (Context) -> Key Metrics (Quick Facts) -> Interactive Population Dynamics (Deep Dive 1) -> Spatial Ecology/Territory (Deep Dive 2) -> Threat Assessment (Deep Dive 3) -> Conclusion. This allows users to grasp the high-level findings immediately and then explore specific datasets interactively, mirroring how one reads a Nature paper but enhancing it with dynamic data exploration. -->
+<!-- Visualization & Content Choices: 
+1. Population Dynamics -> Goal: Show trends over time and age group breakdown -> Viz: Stacked Bar/Line Chart combo (Chart.js) -> Interaction: Filter by season.
+2. Spatial Territory -> Goal: Compare core vs extended range over years -> Viz: Area Chart (Chart.js) -> Interaction: Highlight specific years.
+3. Threat Assessment -> Goal: Show proportion of mortality causes -> Viz: Doughnut Chart (Chart.js) -> Interaction: Hover for detailed case counts. 
+All visualizations use Canvas/Chart.js to ensure NO SVG is used, maintaining strict adherence to constraints. -->
+<!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <header class="bg-white border-b border-gray-200 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <div class="w-8 h-8 bg-savanna-accent text-white flex items-center justify-center font-serif font-bold text-xl rounded-sm">H</div>
+                <span class="text-xl font-serif tracking-tight text-gray-800">Habitat <span class="text-sm font-sans text-gray-500 font-normal ml-2">| 生态学与演化</span></span>
+            </div>
+            <div class="text-sm text-gray-500 font-medium">RESEARCH ARTICLE | 开放获取</div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
+        <article>
+            <div class="max-w-3xl mx-auto text-center mb-12">
+                <h1 class="text-3xl md:text-5xl font-serif font-bold text-gray-900 leading-tight mb-6">马赛马拉沼泽狮群 (Marsh Pride) 的早期社会动态与空间生态学初步研究</h1>
+                <div class="text-lg text-gray-600 mb-6">Early Social Dynamics and Spatial Ecology of the Marsh Pride in Masai Mara</div>
+                <div class="text-sm text-gray-500 flex justify-center space-x-4">
+                    <span>发表日期: 2026年4月</span>
+                    <span>通讯作者: 星巴 (Simba Qiang Zhuo)</span>
+                </div>
+            </div>
+
+            <section class="max-w-4xl mx-auto mb-16">
+                <h2 class="text-xl font-bold text-savanna-green uppercase tracking-wider mb-4 border-b-2 border-savanna-green pb-2">摘要 (Abstract)</h2>
+                <p class="text-lg leading-relaxed text-gray-700 mb-6">
+                    本文报告了对肯尼亚马赛马拉国家保护区著名的“沼泽狮群” (Marsh Pride) 进行的为期五年的系统性早期基线研究。作为非洲最具标志性的顶级捕食者群体之一，其种群动态对理解稀树草原生态系统承载力至关重要。本应用提供了一个交互式框架，通过定量纵向数据揭示了该狮群在面临极端气候波动和日益严重的人兽冲突（HWC）时的核心领地收缩、幼崽存活率波动以及种群结构演变。本研究为大型食肉动物的长期保护策略提供了关键实证基础。
+                </p>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
+                    <div class="metric-card bg-white p-6 rounded-lg border border-gray-100 shadow-sm text-center">
+                        <div class="text-4xl font-light text-savanna-accent mb-2" id="stat-peak">32</div>
+                        <div class="text-sm font-bold text-gray-500 uppercase tracking-wide">种群峰值数量</div>
+                    </div>
+                    <div class="metric-card bg-white p-6 rounded-lg border border-gray-100 shadow-sm text-center">
+                        <div class="text-4xl font-light text-savanna-green mb-2" id="stat-survival">41%</div>
+                        <div class="text-sm font-bold text-gray-500 uppercase tracking-wide">幼崽首年存活率</div>
+                    </div>
+                    <div class="metric-card bg-white p-6 rounded-lg border border-gray-100 shadow-sm text-center">
+                        <div class="text-4xl font-light text-savanna-gold mb-2" id="stat-territory">85 km²</div>
+                        <div class="text-sm font-bold text-gray-500 uppercase tracking-wide">核心旱季领地面积</div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="max-w-6xl mx-auto mb-20 bg-white p-8 rounded-xl shadow-sm border border-gray-100">
+                <div class="max-w-3xl mb-8">
+                    <h2 class="text-2xl font-bold text-gray-900 mb-3">1. 种群结构与动态演化</h2>
+                    <p class="text-gray-600">
+                        本节展示了观测初期沼泽狮群的数量构成变化。互动图表允许您根据季节性观察记录过滤数据。数据显示，在经历了第3年的严重旱灾后，成年雌狮数量保持相对稳定，但幼崽数量出现剧烈波动，这直接反映了环境压力对繁殖成功率的影响。
+                    </p>
+                </div>
+                
+                <div class="flex justify-center space-x-4 mb-6">
+                    <button class="tab-btn active px-4 py-2 focus:outline-none" onclick="updatePopChart('all', this)">全部数据 (五年趋势)</button>
+                    <button class="tab-btn px-4 py-2 focus:outline-none text-gray-500" onclick="updatePopChart('wet', this)">雨季表现</button>
+                    <button class="tab-btn px-4 py-2 focus:outline-none text-gray-500" onclick="updatePopChart('dry', this)">旱季表现 (环境压力)</button>
+                </div>
+
+                <div class="chart-container">
+                    <canvas id="populationChart"></canvas>
+                </div>
+                
+                <div class="mt-6 p-4 bg-orange-50 rounded-lg text-sm text-gray-700 border border-orange-100 hidden" id="pop-insight-dry">
+                    <strong class="text-savanna-accent">观察结论：</strong> 切换至“旱季表现”可以看出，幼崽（Cubs）和亚成年（Sub-adults）的曲线在旱季呈现出明显的下降趋势。这是由于猎物迁徙离开沼泽地带，导致哺乳期雌狮营养不良所致。
+                </div>
+            </section>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 max-w-7xl mx-auto mb-20">
+                
+                <section class="bg-white p-8 rounded-xl shadow-sm border border-gray-100 flex flex-col h-full">
+                    <h2 class="text-2xl font-bold text-gray-900 mb-3">2. 空间分布与领地收缩</h2>
+                    <p class="text-gray-600 mb-6 text-sm">
+                        利用GPS无线电项圈收集的遥测数据显示，沼泽狮群的家域（Home Range）并非固定不变。图表对比了它们在安全保护区内的“核心活动区”与向保护区边缘（人类牧区交界）延伸的“觅食扩散区”。
+                    </p>
+                    <div class="chart-container flex-grow">
+                        <canvas id="territoryChart"></canvas>
+                    </div>
+                    <div class="mt-4 text-xs text-gray-500 text-center">数据平滑处理采用 95% Kernel Density Estimation (KDE) 模型</div>
+                </section>
+
+                <section class="bg-white p-8 rounded-xl shadow-sm border border-gray-100 flex flex-col h-full">
+                    <h2 class="text-2xl font-bold text-gray-900 mb-3">3. 生存威胁与死亡归因模型</h2>
+                    <p class="text-gray-600 mb-6 text-sm">
+                        分析导致个体死亡的具体原因对干预政策至关重要。数据显示，尽管自然竞争仍然是主要死因，但人类活动的干预（尤其是牧民的报复性投毒）已成为成年个体的首要非自然威胁。
+                    </p>
+                    <div class="chart-container flex-grow relative flex items-center justify-center">
+                        <canvas id="threatChart"></canvas>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-4 mt-6">
+                        <div class="bg-gray-50 p-3 rounded cursor-pointer hover:bg-gray-100 transition-colors" onclick="showThreatDetail('human')">
+                            <div class="font-bold text-red-700 text-sm">点击查看: 人兽冲突</div>
+                        </div>
+                        <div class="bg-gray-50 p-3 rounded cursor-pointer hover:bg-gray-100 transition-colors" onclick="showThreatDetail('natural')">
+                            <div class="font-bold text-savanna-green text-sm">点击查看: 自然衰亡</div>
+                        </div>
+                    </div>
+                    <div id="threat-detail" class="mt-4 text-sm text-gray-700 h-16 transition-opacity duration-300">
+                        请点击上方按钮查看具体的死亡案例分析与应对机制。
+                    </div>
+                </section>
+
+            </div>
+
+            <section class="max-w-4xl mx-auto border-t border-gray-200 pt-12 pb-20">
+                <h2 class="text-2xl font-bold text-gray-900 mb-6">4. 结论与保护建议 (Discussion)</h2>
+                <div class="prose prose-stone max-w-none text-gray-700 space-y-4">
+                    <p>
+                        对马赛马拉沼泽狮群最初五年的纵向系统研究表明，即使是生态系统中最具优势的捕食者群体，其种群稳定性也极其脆弱。我们的数据强调了以下三个核心发现：
+                    </p>
+                    <ul class="list-disc pl-5 space-y-2">
+                        <li><strong>繁殖脆弱性：</strong> 尽管交配频率稳定，但由于旱季极端气候导致的食物网断层，使得幼崽的首年存活率仅为41%，远低于维持种群长期增长所需的阈值（>50%）。</li>
+                        <li><strong>空间挤压效应：</strong> 保护区边缘放牧活动的增加，导致狮群的实际可用安全核心区（无干扰区域）在五年内缩减了约12%。</li>
+                        <li><strong>迫切的干预需求：</strong> 报复性投毒事件虽然频率不高，但由于通常针对的是经验丰富的成年雌狮（pride core），对狮群社会结构的破坏具有放大效应。</li>
+                    </ul>
+                    <p class="mt-6 font-medium bg-stone-100 p-4 rounded border-l-4 border-savanna-accent">
+                        政策建议：必须在保护区边界建立动态缓冲带，并引入以社区为主导的牲畜补偿机制，以从根本上阻断人兽冲突的恶性循环，确保沼泽狮群基因库的长期延续。
+                    </p>
+                </div>
+            </section>
+        </article>
+    </main>
+
+    <footer class="bg-gray-900 text-gray-400 py-8 text-center text-sm">
+        <p>© 2026 模拟科研数据 - 仅供展示 SPA 架构与交互设计使用</p>
+    </footer>
+
+    <script>
+        const popDataAll = {
+            labels: ['第1年', '第2年', '第3年 (旱灾)', '第4年', '第5年'],
+            datasets: [
+                {
+                    label: '成年雌狮 (Adult Females)',
+                    data: [8, 9, 7, 8, 8],
+                    backgroundColor: '#2F4F4F',
+                    stack: 'Stack 0',
+                },
+                {
+                    label: '成年雄狮 (Adult Males)',
+                    data: [2, 2, 2, 3, 2],
+                    backgroundColor: '#1a2e2e',
+                    stack: 'Stack 0',
+                },
+                {
+                    label: '亚成年 (Sub-adults)',
+                    data: [4, 5, 2, 3, 5],
+                    backgroundColor: '#D69E2E',
+                    stack: 'Stack 0',
+                },
+                {
+                    label: '幼崽 (Cubs)',
+                    data: [12, 16, 4, 10, 14],
+                    backgroundColor: '#C05621',
+                    stack: 'Stack 0',
+                },
+                {
+                    label: '总数量趋势',
+                    data: [26, 32, 15, 24, 29],
+                    type: 'line',
+                    borderColor: '#718096',
+                    fill: false,
+                    tension: 0.3,
+                    borderWidth: 2,
+                    pointBackgroundColor: '#fff'
+                }
+            ]
+        };
+
+        const popDataWet = {
+            labels: ['第1年', '第2年', '第3年', '第4年', '第5年'],
+            datasets: [
+                { label: '成年雌狮', data: [8, 9, 8, 8, 8], backgroundColor: '#2F4F4F', stack: 'Stack 0' },
+                { label: '成年雄狮', data: [2, 2, 2, 3, 2], backgroundColor: '#1a2e2e', stack: 'Stack 0' },
+                { label: '亚成年', data: [4, 5, 4, 3, 5], backgroundColor: '#D69E2E', stack: 'Stack 0' },
+                { label: '幼崽', data: [12, 16, 12, 10, 14], backgroundColor: '#C05621', stack: 'Stack 0' }
+            ]
+        };
+
+        const popDataDry = {
+            labels: ['第1年', '第2年', '第3年 (严重)', '第4年', '第5年'],
+            datasets: [
+                { label: '成年雌狮', data: [8, 8, 7, 7, 8], backgroundColor: '#2F4F4F', stack: 'Stack 0' },
+                { label: '成年雄狮', data: [2, 2, 2, 2, 2], backgroundColor: '#1a2e2e', stack: 'Stack 0' },
+                { label: '亚成年', data: [3, 4, 2, 2, 4], backgroundColor: '#D69E2E', stack: 'Stack 0' },
+                { label: '幼崽', data: [6, 8, 2, 5, 7], backgroundColor: '#C05621', stack: 'Stack 0' }
+            ]
+        };
+
+        let populationChart;
+
+        function initPopulationChart() {
+            const ctx = document.getElementById('populationChart').getContext('2d');
+            populationChart = new Chart(ctx, {
+                type: 'bar',
+                data: popDataAll,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom' },
+                        tooltip: { mode: 'index', intersect: false }
+                    },
+                    scales: {
+                        x: { stacked: true, grid: { display: false } },
+                        y: { stacked: true, beginAtZero: true, title: { display: true, text: '个体数量' } }
+                    }
+                }
+            });
+        }
+
+        function updatePopChart(type, btnElement) {
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+                btn.classList.add('text-gray-500');
+            });
+            btnElement.classList.add('active');
+            btnElement.classList.remove('text-gray-500');
+
+            document.getElementById('pop-insight-dry').classList.add('hidden');
+
+            if (type === 'all') {
+                populationChart.data = popDataAll;
+            } else if (type === 'wet') {
+                populationChart.data = popDataWet;
+            } else if (type === 'dry') {
+                populationChart.data = popDataDry;
+                document.getElementById('pop-insight-dry').classList.remove('hidden');
+            }
+            populationChart.update();
+        }
+
+        function initTerritoryChart() {
+            const ctx = document.getElementById('territoryChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Mar', 'May', 'Jul', 'Sep', 'Nov'],
+                    datasets: [
+                        {
+                            label: '保护区边缘觅食面积 (km²)',
+                            data: [120, 115, 90, 85, 130, 145],
+                            borderColor: '#D69E2E',
+                            backgroundColor: 'rgba(214, 158, 46, 0.2)',
+                            fill: true,
+                            tension: 0.4
+                        },
+                        {
+                            label: '核心安全繁育区 (km²)',
+                            data: [60, 62, 65, 68, 55, 50],
+                            borderColor: '#2F4F4F',
+                            backgroundColor: 'rgba(47, 79, 79, 0.5)',
+                            fill: true,
+                            tension: 0.4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom' },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.dataset.label + ': ' + context.parsed.y + ' km²';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: { beginAtZero: true, title: { display: true, text: '面积 (平方公里)' } }
+                    }
+                }
+            });
+        }
+
+        function initThreatChart() {
+            const ctx = document.getElementById('threatChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['自然衰老与饥饿', '种内领地竞争', '外来雄狮接管', '人类投毒 (HWC)', '盗猎与陷阱'],
+                    datasets: [{
+                        data: [25, 20, 15, 30, 10],
+                        backgroundColor: [
+                            '#e2e8f0',
+                            '#a0aec0',
+                            '#718096',
+                            '#C05621',
+                            '#2C2A29'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '65%',
+                    plugins: {
+                        legend: { position: 'right' }
+                    }
+                }
+            });
+        }
+
+        const threatData = {
+            human: "<strong>人兽冲突 (HWC) 记录：</strong>共记录30%的非正常死亡与牧民投毒有关。通常发生在旱季末期（10月），当天然猎物稀少，狮群被迫捕杀非法进入保护区边缘放牧的家牛时，牧民会在牛尸体上涂抹农药（如克百威）进行报复。",
+            natural: "<strong>自然因素死亡：</strong>主要包括老年个体的自然衰弱（25%）以及雄狮联盟更替时的幼崽杀戮（Infanticide, 15%）。这是维持种群基因优胜劣汰的自然机制，不对种群长期存续构成根本性破坏。"
+        };
+
+        function showThreatDetail(type) {
+            const detailDiv = document.getElementById('threat-detail');
+            detailDiv.style.opacity = 0;
+            setTimeout(() => {
+                detailDiv.innerHTML = threatData[type];
+                detailDiv.style.opacity = 1;
+            }, 150);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initPopulationChart();
+            initTerritoryChart();
+            initThreatChart();
+        });
+    </script>
+</body>
+</html>
